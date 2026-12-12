@@ -74,3 +74,19 @@ def test_summary_never_leaks_api_key(base_env):
     rendered = repr(cfg) + str(cfg.summary())
     assert base_env["OPENAI_API_KEY"] not in rendered
     assert mask_secret("sk-replace_me") == "<chưa đặt>"
+
+
+def test_groq_stt_and_edge_tts_config(base_env):
+    env = {
+        **base_env,
+        "STT_PROVIDER": "groq",
+        "GROQ_API_KEY": "gsk-test-key-1234567890",
+        "TTS_PROVIDER": "edge",
+        "TTS_VOICE": "vi-VN-HoaiMyNeural",
+    }
+    cfg = load_config(env)
+    cfg.validate()
+    assert cfg.model_for("stt") == "whisper-large-v3-turbo"
+    assert cfg.model_for("tts") == "edge-tts"
+    assert "GROQ_API_KEY" in cfg.summary()
+    assert "gsk-test-key-1234567890" not in str(cfg.summary())

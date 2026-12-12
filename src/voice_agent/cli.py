@@ -56,6 +56,9 @@ def ping_provider(cfg, provider: str) -> tuple[bool, str]:
     """Gọi một API rẻ (liệt kê model) để xác nhận key dùng được. Không tốn token."""
     import httpx
 
+    if provider in ("edge", "gtts"):
+        return True, f"không cần API key ({provider} miễn phí)"
+
     key = cfg.api_key(provider)
     requests = {
         "openai": (
@@ -65,6 +68,10 @@ def ping_provider(cfg, provider: str) -> tuple[bool, str]:
                 else "https://api.openai.com/v1"
             )
             + "/models",
+            {"Authorization": f"Bearer {key}"},
+        ),
+        "groq": (
+            "https://api.groq.com/openai/v1/models",
             {"Authorization": f"Bearer {key}"},
         ),
         "anthropic": (
